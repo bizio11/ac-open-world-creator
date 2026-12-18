@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC open world creator</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28"><b>AC open world <span>creator</span></b></a>
+  <nav>
+    <a href="/" class="attivo" data-i18n="nav.crea">Crea</a>
+    <a href="/editor" data-i18n="nav.editor">Editor</a>
+  </nav>
+  <form id="cerca" autocomplete="off">
+    <input id="cerca-q" type="search" data-i18n-ph="cerca.ph">
+    <button type="submit" data-i18n="cerca.vai">Vai</button>
+    <ul id="cerca-risultati" hidden></ul>
+  </form>
+  <div class="spazio"></div>
+  <button id="b-info" class="icona" data-i18n-title="nav.info" type="button">i</button>
+  <div class="lingua"><button data-lang="it" type="button">IT</button><button data-lang="en" type="button">EN</button></div>
+</header>
+
+<div id="corpo">
+<aside id="pannello">
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- schermata iniziale: le regioni -->
+  <div id="pane-regioni">
+    <section>
+      <h1 data-i18n="home.titolo">Scegli una regione</h1>
+      <p class="aiuto" data-i18n="home.testo"></p>
+      <div class="legenda">
+        <div><span class="pallino foto"></span><span><b data-i18n="liv.foto"></b><br><span data-i18n="liv.foto.d"></span></span></div>
+        <div><span class="pallino parziale"></span><span><b data-i18n="liv.parziale"></b><br><span data-i18n="liv.parziale.d"></span></span></div>
+        <div><span class="pallino generato"></span><span><b data-i18n="liv.generato"></b><br><span data-i18n="liv.generato.d"></span></span></div>
+      </div>
+    </section>
+    <ul id="lista-regioni"></ul>
+  </div>
+
+  <!-- creazione del tracciato nella regione scelta -->
+  <div id="pane-crea" hidden>
+    <section>
+      <button id="b-regioni" class="secondario indietro" type="button">← <span data-i18n="reg.tutte">Tutte le regioni</span></button>
+      <div class="titolo-regione"><h1 id="crea-regione"></h1><span id="crea-badge" class="badge"></span></div>
+      <div id="crea-fonti" class="nota"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="p1.titolo">1. Scegli le strade</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab attivo" data-modo="percorso" role="tab" type="button" data-i18n="modo.percorso">Percorso</button>
+        <button class="tab" data-modo="area" role="tab" type="button" data-i18n="modo.area">Area</button>
+      </div>
+
+      <div id="pane-percorso">
+        <p class="aiuto" data-i18n-html="p1.aiuto"></p>
+        <div class="riga">
+          <label><input type="radio" name="tipo" value="ab" checked> <span data-i18n="tipo.ab"></span></label>
+          <label><input type="radio" name="tipo" value="anello"> <span data-i18n="tipo.anello"></span></label>
+        </div>
+        <div class="riga">
+          <button id="annulla-punto" class="secondario" type="button" data-i18n="b.togli_punto"></button>
+          <button id="cancella-percorso" class="secondario" type="button" data-i18n="b.cancella"></button>
+        </div>
+        <div id="info-percorso" class="info"></div>
+      </div>
+
+      <div id="pane-area" hidden>
+        <div class="riga">
+          <label><input type="radio" name="forma" value="riquadro" checked> <span data-i18n="forma.riquadro"></span></label>
+          <label><input type="radio" name="forma" value="poligono"> <span data-i18n="forma.poligono"></span></label>
+        </div>
+        <p class="aiuto" id="aiuto-area"></p>
+        <div class="riga">
+          <button id="chiudi-poligono" class="secondario" type="button" hidden data-i18n="b.chiudi_poligono"></button>
+          <button id="cancella-area" class="secondario" type="button" data-i18n="b.cancella"></button>
+        </div>
+        <div id="info-area" class="info"></div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="sterrate"> <span data-i18n="sterrate"></span></label>
+    </section>
+
+    <section>
+      <h2 data-i18n="p2.titolo">2. Opzioni</h2>
+      <label class="campo"><span data-i18n="terreno"></span>
+        <select id="terreno">
+          <option value="normale" selected data-i18n="terreno.normale"></option>
+          <option value="massimo" data-i18n="terreno.massimo"></option>
+        </select>
+      </label>
+      <label class="campo"><span data-i18n="larghezza"></span>
+        <select id="allarga">
+          <option value="0" selected data-i18n="larg.0"></option>
+          <option value="1" data-i18n="larg.1"></option>
+          <option value="2" data-i18n="larg.2"></option>
+        </select>
+      </label>
+      <p class="nota" data-i18n="p2.nota"></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="p3.titolo">3. Crea</h2>
+      <button id="crea" class="primario" type="button" data-i18n="b.crea">Crea la pista</button>
+      <div id="lavoro" hidden>
+        <div class="barra"><div id="barra-piena"></div></div>
+        <div id="stato-lavoro" class="info"></div>
+        <ol id="fasi"></ol>
+        <button id="annulla-lavoro" class="secondario" type="button" data-i18n="b.annulla"></button>
+        <details>
+          <summary data-i18n="log">Registro</summary>
+          <pre id="log"></pre>
+        </details>
+      </div>
+      <div id="risultato" hidden></div>
+    </section>
+  </div>
+  <footer id="crediti-mappa">© OpenStreetMap contributors · ISTAT (CC BY 4.0)</footer>
+</aside>
+
+<main>
+  <div id="mappa-home"></div>
+  <div id="mappa" hidden></div>
+  <div id="scheda-regione" class="scheda" hidden>
+    <div class="titolo-regione"><h1 id="sr-nome"></h1><span id="sr-badge" class="badge"></span></div>
+    <p id="sr-desc"></p>
+    <dl>
+      <dt data-i18n="reg.altimetria"></dt><dd id="sr-dem"></dd>
+      <dt data-i18n="reg.foto"></dt><dd id="sr-foto"></dd>
+    </dl>
+    <button id="sr-crea" class="primario" type="button" data-i18n="reg.crea"></button>
+    <p id="sr-contrib" hidden><a href="https://github.com/bizio11/ac-open-world-creator/blob/main/CONTRIBUTING.md"
+      target="_blank" rel="noopener" data-i18n="reg.contribuisci"></a></p>
+  </div>
+</main>
+</div>
+
+<div id="visore" hidden><img alt=""></div>
+
+<div id="dialogo" class="velo" hidden>
+  <div class="finestra" role="dialog" aria-labelledby="dlg-titolo">
+    <h2 id="dlg-titolo" data-i18n="dlg.titolo"></h2>
+    <label class="campo"><span data-i18n="dlg.nome"></span>
+      <input id="dlg-nome" type="text" maxlength="60" data-i18n-ph="dlg.nome.ph">
+    </label>
+    <div class="info piccolo"><span data-i18n="dlg.cartella"></span> <b id="dlg-slug"></b></div>
+    <label class="check"><input type="checkbox" id="dlg-installa" checked> <span data-i18n="dlg.installa"></span></label>
+    <div id="dlg-dest-box">
+      <label class="campo"><span data-i18n="dlg.dest"></span>
+        <div class="riga stretta">
+          <input id="dlg-dest" type="text" placeholder="…\assettocorsa\content\tracks">
+          <button id="dlg-sfoglia" class="secondario" type="button" data-i18n="dlg.sfoglia"></button>
+        </div>
+      </label>
+      <div id="dlg-stato" class="info piccolo"></div>
+      <label class="check" id="dlg-sovr-box" hidden><input type="checkbox" id="dlg-sovr"> <span data-i18n="dlg.sostituisci"></span></label>
+    </div>
+    <div class="riga fine">
+      <button id="dlg-annulla" class="secondario" type="button" data-i18n="b.annulla"></button>
+      <button id="dlg-ok" class="primario corto" type="button" data-i18n="b.crea"></button>
+    </div>
+  </div>
+</div>
+
+<div id="info" class="velo" hidden>
+  <div class="finestra" role="dialog" aria-labelledby="info-titolo">
+    <h2 id="info-titolo" data-i18n="info.titolo"></h2>
+    <p data-i18n="info.testo"></p>
+    <p><a href="https://github.com/bizio11/ac-open-world-creator" target="_blank" rel="noopener">github.com/bizio11/ac-open-world-creator</a>
+      · <span id="info-versione"></span></p>
+    <h2 data-i18n="info.dati"></h2>
+    <ul id="info-fonti"></ul>
+    <div class="riga fine"><button id="info-chiudi" class="secondario" type="button" data-i18n="chiudi"></button></div>
+  </div>
+</div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/mappa.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

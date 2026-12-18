@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · AC open world creator</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/editor.css">
+</head>
+<body class="editor">
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28"><b>AC open world <span>creator</span></b></a>
+  <nav>
+    <a href="/" data-i18n="nav.crea">Crea</a>
+    <a href="/editor" class="attivo" data-i18n="nav.editor">Editor</a>
+  </nav>
+  <select id="pista" aria-label="Pista"></select>
+  <div class="spazio"></div>
+  <span id="modifiche" class="stato-modifiche"></span>
+  <button id="b-comandi" class="icona" type="button" data-i18n-title="ed.comandi">?</button>
+  <div class="lingua"><button data-lang="it" type="button">IT</button><button data-lang="en" type="button">EN</button></div>
+</header>
+
+<div id="corpo">
+<aside id="pannello">
+  <section>
+    <div id="info" class="info" data-i18n="ed.scegli"></div>
+  </section>
+
+  <details class="strumento" open>
+    <summary><span class="ico">⛰</span><span data-i18n="ed.quote"></span><span id="n-correzioni" class="conta"></span></summary>
+    <p class="aiuto" data-i18n-html="ed.quote.aiuto"></p>
+    <ul id="lista-correzioni" class="lista"></ul>
+  </details>
+
+  <details class="strumento">
+    <summary><span class="ico">⌒</span><span data-i18n="ed.ponti"></span><span id="n-ponti" class="conta"></span></summary>
+    <p class="aiuto" data-i18n-html="ed.ponti.aiuto"></p>
+    <ul id="lista-ponti" class="lista"></ul>
+  </details>
+
+  <details class="strumento">
+    <summary><span class="ico">⑂</span><span data-i18n="ed.laterali"></span><span id="n-laterali" class="conta"></span></summary>
+    <p class="aiuto" data-i18n-html="ed.laterali.aiuto"></p>
+    <div id="info-laterali" class="info"></div>
+  </details>
+
+  <details class="strumento">
+    <summary><span class="ico">▤</span><span data-i18n="ed.barriere"></span><span id="n-barriere" class="conta"></span></summary>
+    <p class="aiuto" data-i18n-html="ed.barriere.aiuto"></p>
+    <div class="bottoni">
+      <button id="b-aggiungi" type="button" data-i18n="ed.aggiungi"></button>
+      <button id="b-togli" type="button" disabled data-i18n="ed.togli"></button>
+      <button id="b-rimetti" type="button" disabled data-i18n="ed.rimetti"></button>
+    </div>
+    <div id="info-barriere" class="info"></div>
+  </details>
+
+  <section class="rigenera">
+    <h2 data-i18n="ed.rigenera"></h2>
+    <label class="check"><input type="checkbox" id="installa" checked> <span data-i18n="ed.installa"></span></label>
+    <label class="check"><input type="checkbox" id="sostituisci"> <span data-i18n="ed.sostituisci"></span></label>
+    <button id="rigenera" class="primario" type="button" data-i18n="ed.b.rigenera"></button>
+    <div id="lavoro" hidden>
+      <div class="barra"><div id="barra-piena"></div></div>
+      <div id="stato" class="info"></div>
+    </div>
+    <div id="dopo" class="azioni" hidden>
+      <button id="b-cm" class="primario" type="button" data-i18n="ris.cm"></button>
+    </div>
+    <div id="cm-msg" class="nota"></div>
+  </section>
+</aside>
+
+<main id="area">
+  <div id="vista3d">
+    <div class="barra-strumenti">
+      <div class="gruppo">
+        <button id="b-annulla" type="button" data-i18n-title="ed.annulla" disabled>↶</button>
+        <button id="b-ripeti" type="button" data-i18n-title="ed.ripeti" disabled>↷</button>
+      </div>
+      <div class="gruppo">
+        <span class="etichetta" data-i18n="ed.vista"></span>
+        <button id="v-partenza" type="button" data-i18n="ed.v.partenza"></button>
+        <button id="v-alto" type="button" data-i18n="ed.v.alto"></button>
+        <button id="v-tutto" type="button" data-i18n="ed.v.tutto"></button>
+      </div>
+      <div class="gruppo" id="strati">
+        <span class="etichetta" data-i18n="ed.strati"></span>
+        <label><input type="checkbox" data-strato="barriere" checked> <span data-i18n="ed.s.barriere"></span></label>
+        <label><input type="checkbox" data-strato="imbocchi" checked> <span data-i18n="ed.s.imbocchi"></span></label>
+        <label><input type="checkbox" data-strato="percorso" checked> <span data-i18n="ed.s.percorso"></span></label>
+      </div>
+    </div>
+    <div id="legenda" data-i18n="ed.legenda"></div>
+  </div>
+  <canvas id="profilo"></canvas>
+</main>
+</div>
+
+<div id="comandi" class="velo" hidden>
+  <div class="finestra" role="dialog" aria-labelledby="comandi-titolo">
+    <h2 id="comandi-titolo" data-i18n="ed.comandi"></h2>
+    <p data-i18n-html="ed.comandi.testo"></p>
+    <div class="riga fine"><button id="comandi-chiudi" class="secondario" type="button" data-i18n="chiudi"></button></div>
+  </div>
+</div>
+
+<script src="/static/i18n.js"></script>
+<script type="module" src="/static/editor.js"></script>
+</body>
+</html>

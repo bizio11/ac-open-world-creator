@@ -1,0 +1,11 @@
+.venv/
+tools/
+cache/
+output/
+config.ini
+logs/
+.claude/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/

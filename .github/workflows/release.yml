@@ -1,0 +1,28 @@
+name: release
+# Pubblica una release quando si crea un tag vX.Y.Z: test, zip pronto da estrarre, note automatiche.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+      - name: Test
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip sync --python .venv\Scripts\python.exe requirements.txt
+          uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
+          .venv\Scripts\python.exe -m pytest -q tests
+      - name: Zip
+        run: .venv\Scripts\python.exe scripts\crea_zip.py ${{ github.ref_name }}
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} (Get-ChildItem dist\*.zip).FullName --generate-notes --title "AC open world creator ${{ github.ref_name }}"

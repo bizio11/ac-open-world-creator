@@ -1,0 +1,23 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+      - name: Ambiente
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip sync --python .venv\Scripts\python.exe requirements.txt
+          uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
+      - name: Test
+        run: .venv\Scripts\python.exe -m pytest -q tests
