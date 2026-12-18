@@ -19,7 +19,6 @@ from mesh import alberi, arredo, oggetti, ponti, scenografia, sfondo, sovrappass
 from qa import anteprima3d, controlli
 
 from . import anteprima2d
-from .cache import session
 from .config import OUTPUT_DIR, load_settings
 from .fonti import dem as demmod
 from .fonti import copertura, mapillary, ortofoto, osm
@@ -58,9 +57,8 @@ def phases(installa_ac: bool = True) -> list[Phase]:
 def _comune(lat: float, lon: float) -> str:
     """Nome del comune (Nominatim, OpenStreetMap). Serve solo per ui_track.json."""
     try:
-        r = session().get("https://nominatim.openstreetmap.org/reverse",
-                          params={"lat": lat, "lon": lon, "format": "json", "zoom": 10}, timeout=15)
-        a = r.json().get("address", {})
+        from . import nominatim
+        a = nominatim.inversa(lat, lon).get("address", {})
         name = a.get("city") or a.get("town") or a.get("village") or a.get("municipality") or ""
         prov = a.get("county", "")
         reg = a.get("state", "")

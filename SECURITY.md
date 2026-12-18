@@ -17,6 +17,8 @@
   bloccati (`requirements.txt`); librerie della pagina incluse nel repository (`app/web/vendor/`).
 - **Rete**: nessuna telemetria. Connessioni solo verso le fonti dei dati (CREDITS.md), Nominatim (ricerca dei
   luoghi), GitHub (avviso di nuove versioni, disattivabile), e le tessere della mappa nel browser.
+- **Servizi esterni**: limiti di frequenza rispettati (Nominatim 1 richiesta al secondo con cache, attesa sui
+  429 secondo Retry-After, nessun cambio di server per aggirare un limite); vedi CONTRIBUTING.md.
 - **Segreti**: le chiavi stanno solo in `config.ini`, escluso da git.
 
 ## Segnalare una vulnerabilità

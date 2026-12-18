@@ -20,7 +20,7 @@ import shapely
 from shapely.geometry import MultiPolygon, Polygon, box, shape
 from shapely.ops import polygonize, unary_union
 
-from ..cache import DownloadError, cache_path, download, key_hash, session
+from ..cache import DownloadError, RateLimitedError, cache_path, download, key_hash, session
 
 log = logging.getLogger(__name__)
 
@@ -31,9 +31,13 @@ GEOFABRIK_PARENT = "italy"
 PBF_MAX_AGE_S = 30 * 24 * 3600
 STORE_VERSION = "4"   # 4: aree storiche (castelli) come "landmark"
 
+# Overpass è solo la riserva (la fonte normale sono gli estratti Geofabrik in cache).
+# Si passa al server successivo solo se il precedente è irraggiungibile o in errore, MAI quando
+# risponde 429 «troppe richieste»: sarebbe un modo di aggirare il limite. In quel caso si aspetta
+# quanto chiede il server e, se non basta, ci si ferma con un messaggio chiaro.
+# Le risposte restano in cache 30 giorni: la stessa zona non viene richiesta due volte.
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
 
@@ -421,6 +425,11 @@ def _overpass_fetch(bbox, kinds: set[str], progress: ProgressFn | None) -> dict:
                      max_age_s=PBF_MAX_AGE_S,
                      expect=lambda p: p.read_bytes()[:1] == b"{")
             return json.loads(dest.read_text(encoding="utf-8"))
+        except RateLimitedError as e:
+            dest.unlink(missing_ok=True)
+            raise DownloadError(
+                f"Overpass chiede di rallentare ({e}). Riprova fra qualche minuto: "
+                "il programma non cambia server per aggirare il limite.") from e
         except (DownloadError, json.JSONDecodeError) as e:
             last = e
             dest.unlink(missing_ok=True)

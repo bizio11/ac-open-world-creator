@@ -163,16 +163,16 @@ def zona(lat: float, lon: float):
 @app.get("/api/cerca")
 def cerca(q: str):
     """Ricerca di un luogo con Nominatim (OpenStreetMap): serve solo a spostare la mappa."""
-    from pipeline.cache import session
+    from pipeline import nominatim
+    if not q.strip():
+        return []
     try:
-        r = session().get("https://nominatim.openstreetmap.org/search",
-                          params={"q": q, "format": "json", "limit": 5, "countrycodes": "it"}, timeout=20)
-        r.raise_for_status()
+        risultati = nominatim.cerca(q)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(503, f"Ricerca non disponibile: {e}") from e
     from geo import regioni
     out = []
-    for x in r.json():
+    for x in risultati:
         lat, lon = float(x["lat"]), float(x["lon"])
         reg = regioni.regione_at(lon, lat)
         out.append({"nome": x["display_name"], "lat": lat, "lon": lon, "regione": reg.cod if reg else None})

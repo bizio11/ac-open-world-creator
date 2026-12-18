@@ -13,6 +13,27 @@ welcome; English is fine everywhere.*
    pipeline deve proseguire senza errori.
 4. **Mai sovrascrivere** piste installate non create dal programma; per le nostre si chiede sempre conferma.
 5. **Test automatici** per ogni modifica strutturale (`tests/`), e la suite deve passare.
+6. **Rispetto dei servizi pubblici.** OpenStreetMap, Nominatim, Overpass e i geoportali regionali sono
+   offerti gratis da volontari ed enti pubblici. Mai aggirare i loro limiti (vedi sotto).
+
+## Rispetto dei servizi pubblici · Being a good API citizen
+
+Il programma è installato da molte persone e ognuna scarica per conto suo: il carico sui servizi si somma.
+Per questo:
+
+- **Dati OSM dagli estratti Geofabrik**, scaricati una volta e tenuti in cache 30 giorni; **Overpass solo
+  come riserva**, con le risposte in cache. Non aggiungere chiamate a Overpass nel percorso normale e non
+  usare mai l'API di modifica di OSM (`api.openstreetmap.org`) per leggere dati.
+- **Nominatim** solo attraverso `pipeline/nominatim.py` (al massimo 1 richiesta al secondo, cache, niente
+  ricerca mentre si scrive), come chiedono le
+  [regole d'uso](https://operations.osmfoundation.org/policies/nominatim/). Un test lo verifica.
+- **HTTP 429 / Retry-After**: si aspetta quanto chiede il server e, se è troppo, ci si ferma con un messaggio
+  (`pipeline.cache.rispetta_limite`). **Mai** passare a un altro server, cambiare User-Agent o moltiplicare
+  le richieste per aggirare un limite.
+- Poche richieste in parallelo (le ortofoto ne usano 3), User-Agent del programma con il link al repository,
+  attribuzioni sempre visibili nella mappa e nel `CREDITS.txt` delle piste.
+- Le tessere di `tile.openstreetmap.org` servono solo a guardare la mappa
+  ([regole](https://operations.osmfoundation.org/policies/tiles/)): niente scaricamento in blocco.
 
 ## Ambiente di sviluppo
 

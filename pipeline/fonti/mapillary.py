@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..cache import DownloadError, cache_path, key_hash, session
+from ..cache import DownloadError, RateLimitedError, cache_path, key_hash, rispetta_limite, session
 
 log = logging.getLogger(__name__)
 
@@ -69,6 +69,7 @@ def _get(s, token: str, params: dict, url: str = API) -> dict:
     for attempt in range(3):
         try:
             r = s.get(url, params=params, headers={"Authorization": f"OAuth {token}"}, timeout=(15, 60))
+            rispetta_limite(r, "Mapillary")
             if r.status_code in (401, 403):
                 raise DownloadError("chiave Mapillary non valida o scaduta (config.ini, sezione [mapillary])")
             if r.status_code >= 400:
@@ -81,6 +82,10 @@ def _get(s, token: str, params: dict, url: str = API) -> dict:
                     return {"data": []}
             r.raise_for_status()
             return r.json()
+        except RateLimitedError as e:
+            if e.definitivo:
+                raise
+            last = e                     # l'attesa chiesta dal server è già stata fatta
         except DownloadError:
             raise
         except Exception as e:  # noqa: BLE001

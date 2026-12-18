@@ -25,7 +25,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
-from ..cache import DownloadError, cache_path, key_hash, session
+from ..cache import DownloadError, RateLimitedError, cache_path, key_hash, rispetta_limite, session
 
 log = logging.getLogger(__name__)
 
@@ -143,6 +143,7 @@ def _get_image(url: str, params: dict, dest) -> np.ndarray:
     for attempt in range(TRIES):
         try:
             resp = s.get(url, params=params, timeout=TIMEOUT)
+            rispetta_limite(resp, "ortofoto")
             resp.raise_for_status()
             if "image" not in resp.headers.get("content-type", "image"):
                 raise DownloadError(f"il servizio non ha restituito un'immagine: {resp.text[:120]!r}")
@@ -151,6 +152,11 @@ def _get_image(url: str, params: dict, dest) -> np.ndarray:
             tmp.write_bytes(resp.content)
             tmp.replace(dest)
             return np.asarray(im)
+        except RateLimitedError as e:
+            if e.definitivo:
+                raise
+            last = e                     # l'attesa chiesta dal server è già stata fatta
+            continue
         except Exception as e:  # noqa: BLE001
             last = e
             log.warning("ortofoto: blocco non arrivato (tentativo %d di %d): %s", attempt + 1, TRIES, e)
